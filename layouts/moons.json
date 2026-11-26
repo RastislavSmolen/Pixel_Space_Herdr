@@ -1,0 +1,125 @@
+{
+  "id": "root",
+  "type": "row",
+  "titlebar": "none",
+  "traffic_lights": [
+    16,
+    16
+  ],
+  "theme": "moons",
+  "background": "#05040c",
+  "font": "JetBrains Mono",
+  "font_size": 13,
+  "ui_font": "Silkscreen",
+  "terminal_padding": [
+    10,
+    12
+  ],
+  "children": [
+    {
+      "id": "sky",
+      "type": "block",
+      "size": {
+        "weight": 1.1
+      },
+      "min": 480,
+      "window_drag": true,
+      "content": {
+        "mod": "moons",
+        "props": {
+          "role": "sky"
+        }
+      }
+    },
+    {
+      "id": "panel-mount",
+      "type": "column",
+      "size": {
+        "weight": 1
+      },
+      "min": 420,
+      "padding": [
+        16,
+        16
+      ],
+      "children": [
+        {
+          "id": "usage",
+          "type": "block",
+          "size": {
+            "px": 92
+          },
+          "background": "#0d0b1a",
+          "border": {
+            "width": 2,
+            "color": "#4a4286"
+          },
+          "content": {
+            "mod": "moons",
+            "props": {
+              "role": "usage"
+            }
+          }
+        },
+        {
+          "id": "panel",
+          "type": "column",
+          "background": "#0d0b1a",
+          "border": {
+            "width": 2,
+            "color": "#4a4286"
+          },
+          "children": [
+            {
+              "id": "rail",
+              "type": "block",
+              "size": {
+                "px": 40
+              },
+              "content": {
+                "mod": "moons",
+                "props": {
+                  "role": "rail"
+                }
+              }
+            },
+            {
+              "id": "main",
+              "type": "block",
+              "padding": 8,
+              "content": {
+                "tab": "active",
+                "pane": {
+                  "gap": 8,
+                  "radius": 0,
+                  "background": "#0a0814",
+                  "lone": true,
+                  "border": {
+                    "width": 1,
+                    "color": "#2c2650"
+                  },
+                  "focus": {
+                    "width": 1,
+                    "color": "#b49cff"
+                  },
+                  "header": {
+                    "content": {
+                      "mod": "moons",
+                      "props": {
+                        "role": "plaque"
+                      }
+                    },
+                    "height": 26,
+                    "position": "top",
+                    "reveal": "always"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "gap": 10
+    }
+  ]
+}
