@@ -33,6 +33,13 @@ const INK = { blocked: C.ember, done: C.gold, working: C.blue, idle: C.pewter, u
 const ORBIT_STEP_RAD = 0.19; // ~11 degrees per tick, one lap in about 57s
 const ORBIT_STEP = { blocked: 0, done: 1, working: 2, idle: 3, unknown: 3 };
 
+// what the agent says it is doing: its terminal title, minus spinner/glyph prefixes and its own name
+function taskOf(a) {
+  const t = (a.title || "").replace(/^[^\p{L}\p{N}]+/u, "").trim();
+  if (!t || t.toLowerCase() === (a.program?.name || "").toLowerCase() || /^(claude( code)?|~|zsh|bash)$/i.test(t)) return "";
+  return t.toLowerCase();
+}
+
 function hash(s) {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
@@ -67,6 +74,7 @@ function iconButton(id, icon, label, fn) {
 class Sky {
   init(_p, cx) {
     this.size = { width: 900, height: 800 };
+    this.tasks = {}; // agent address -> last message sent to it
     this.peeks = {}; // agent address -> [space ids it is looking into]
     this.pos = {};
     this.moonPos = {};
@@ -86,6 +94,18 @@ class Sky {
         if (moved) cx.notify();
       });
     }
+    const pollTasks = (cx) => {
+      const cwd = new Map(_panes().map((p) => [p.terminal, p.cwd]));
+      const payload = { agents: agents().map((a) => ({ address: a.address, cwd: cwd.get(a.address) ?? "" })) };
+      cx.spawn(async (cx) => {
+        try {
+          const r = await exec("python3", ["-I", `${appHome()}/mods/moons/task.py`, JSON.stringify(payload)], { timeout: 8000 });
+          const next = JSON.parse(r.stdout || "{}");
+          if (JSON.stringify(next) !== JSON.stringify(this.tasks)) { this.tasks = next; cx.notify(); }
+        } catch (e) { /* keep the last answer */ }
+      });
+    };
+    if (!checking()) { pollTasks(cx); cx.timer.every(5000, (cx) => pollTasks(cx)); }
     const poll = (cx) => {
       const live = agents().filter((a) => a.status === "working" || a.status === "blocked");
       if (!live.length) {
@@ -221,7 +241,7 @@ class Sky {
       const my = cy + r * Math.sin(ang);
       this.moonPos[m.a.address] = { x: mx, y: my };
       const right = Math.cos(ang) >= -0.1;
-      const LW = 150;
+      const LW = 190;
       const isF = m.a.address === fa;
       const name = (m.a.tab_name || m.a.program?.name || "agent").toLowerCase();
       out.push(
@@ -259,6 +279,9 @@ class Sky {
               )
               .when(m.st === "working", (el) =>
                 el.child(div().font_family(PIX).text_size(9).text_color(C.blue).child("working")),
+              )
+              .when(!!(this.tasks[m.a.address] || taskOf(m.a)), (el) =>
+                el.child(div().font_family(PIX).text_size(9).text_color(C.muted).child((this.tasks[m.a.address] || taskOf(m.a)))),
               ),
           ),
       );

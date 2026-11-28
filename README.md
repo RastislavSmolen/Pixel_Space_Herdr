@@ -91,6 +91,14 @@ Claude Code only reports limits while a session is running, so the widget shows
   minutes, and matches them to other spaces by the live folder of each space's
   first terminal. The home folder and an agent's own space are ignored.
   Local spaces only. Nothing leaves your machine and no tokens are used.
+- `mods/moons/task.py`: helper run every 5 s. It gives each moon a short label
+  of what its agent is doing: the **last message you sent it**, trimmed by
+  plain local rules (politeness dropped, first clause, 44 characters). Each
+  agent's own session is found through its terminal's `claude` pid
+  (`hc get <t> --json` -> `~/.claude/sessions/<pid>.json` -> session log), so
+  agents sharing a folder get their own text. Local only, no model, no cost.
+  The label shows under the moon's name and status; the terminal title is the
+  fallback.
 - `tools/gen_art.py`: regenerates the placeholder art:
   `python3 -I tools/gen_art.py mods/moons/art`.
 
